@@ -2,7 +2,7 @@ import type { Payment } from "@hsrcpay/sdk";
 
 /**
  * The public contract of `https://js.hsrcpay.com/v1/hsrcpay.js`. The npm package only loads that script and types
- * what it puts on `window.Hsrcpay`; the runtime (Elements, `@hsrcpay/payment-runner`, provider drivers, 3D Secure, live
+ * what it puts on `window.Hsrcpay`; the runtime (Elements, `@hsrcpay/payment-runtime`, provider drivers, 3D Secure, live
  * events) lives on js.hsrcpay.com and is never bundled into a merchant site.
  */
 
