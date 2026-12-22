@@ -4,7 +4,9 @@ updates:
     directory: /
     target-branch: main
     schedule: { interval: weekly }
-  - package-ecosystem: npm
+    # The pr-title check wants a conventional commit title.
+    commit-message: { prefix: "ci" }
+  - package-ecosystem: bun
     directory: /
     target-branch: main
     schedule: { interval: weekly }
