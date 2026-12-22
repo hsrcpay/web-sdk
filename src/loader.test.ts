@@ -14,6 +14,10 @@ class FakeScript implements ScriptElementLike {
   removeEventListener(type: "load" | "error", listener: () => void) {
     this.listeners.get(type)?.delete(listener);
   }
+  removed = false;
+  remove() {
+    this.removed = true;
+  }
   fire(type: "load" | "error") {
     for (const listener of [...(this.listeners.get(type) ?? [])]) listener();
   }
@@ -43,7 +47,7 @@ function makeEnv(existing: FakeScript[] = []) {
   const env: LoaderEnv = {
     window: {},
     document: {
-      querySelectorAll: () => [...existing, ...appended],
+      querySelectorAll: () => [...existing, ...appended].filter((script) => !script.removed),
       createElement: () => new FakeScript(),
       head: { appendChild: (node) => appended.push(node as FakeScript) },
       body: null,
@@ -72,7 +76,8 @@ describe("loadHsrcpay", () => {
     const { env, appended, timers } = makeEnv();
     const load = createLoader(() => env);
 
-    const first = load(PK, { apiBase: "https://api.example.test", locale: "tr" });
+    const appearance = { theme: "dark" as const, variables: { colorPrimary: "#ff6600" }, displayName: "Shop" };
+    const first = load(PK, { apiBase: "https://api.example.test", locale: "tr", appearance });
     const second = load("pk_live_other");
     expect(appended).toHaveLength(1);
     expect(appended[0]!.src).toBe(HSRCPAY_JS_URL);
@@ -84,7 +89,7 @@ describe("loadHsrcpay", () => {
     const a = (await first) as ReturnType<typeof fakeInstance>;
     const b = (await second) as ReturnType<typeof fakeInstance>;
     expect(a.key).toBe(PK);
-    expect(a.options).toEqual({ apiBase: "https://api.example.test", locale: "tr" });
+    expect(a.options).toEqual({ apiBase: "https://api.example.test", locale: "tr", appearance });
     expect(b.key).toBe("pk_live_other");
     expect(b.options).toEqual({});
     expect(timers[0]!.cleared).toBe(true);
@@ -120,7 +125,25 @@ describe("loadHsrcpay", () => {
     expect(error).toMatchObject({ type: "load_error", code: "script_failed" });
 
     const retry = load(PK);
-    // The failed tag is reused; a new load event settles it.
+    // A browser never fires a failed tag again, so the retry needs a new one.
+    expect(appended).toHaveLength(2);
+    expect(appended[0]!.removed).toBe(true);
+    env.window.Hsrcpay = makeFactory();
+    appended[1]!.fire("load");
+    expect(await retry).not.toBeNull();
+    expect(appended[1]!.removed).toBe(false);
+  });
+
+  test("retries after a tag of the page that failed before the call", async () => {
+    const dead = new FakeScript();
+    dead.src = HSRCPAY_JS_URL;
+    const { env, appended, timers } = makeEnv([dead]);
+    const load = createLoader(() => env);
+    const failed = load(PK);
+    timers[0]!.handler();
+    await expect(failed).rejects.toMatchObject({ code: "script_timeout" });
+    const retry = load(PK);
+    expect(appended).toHaveLength(1);
     env.window.Hsrcpay = makeFactory();
     appended[0]!.fire("load");
     expect(await retry).not.toBeNull();

@@ -1,6 +1,6 @@
 {
   "name": "@hsrcpay/web",
-  "version": "0.1.0",
+  "version": "0.0.0",
   "description": "HSRCPay for the browser: loads hsrcpay.js from js.hsrcpay.com and types Elements, the merchant card form and confirmPayment()",
   "keywords": [
     "hsrcpay",
@@ -32,8 +32,9 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    }
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
@@ -44,10 +45,11 @@
   "scripts": {
     "build": "rm -rf dist && bun build ./src/index.ts --outdir dist --target browser --format esm --external @hsrcpay/sdk && bun ./node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "typecheck": "bun ./node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
-    "test": "bun test"
+    "test": "bun test",
+    "prepublishOnly": "bun run build"
   },
   "dependencies": {
-    "@hsrcpay/sdk": "^2.0.0"
+    "@hsrcpay/sdk": "^2.2.0"
   },
   "devDependencies": {
     "@types/bun": "^1.3.0",

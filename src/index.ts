@@ -1,7 +1,8 @@
-export { loadHsrcpay, createLoader, HSRCPAY_JS_URL } from "./loader";
-export type { LoadHsrcpay, LoadHsrcpayOptions, LoaderEnv, ScriptElementLike } from "./loader";
-export { HsrcpayError, isHsrcpayError } from "./errors";
+export { loadHsrcpay, createLoader, HSRCPAY_JS_URL } from "./loader.js";
+export type { LoadHsrcpay, LoadHsrcpayOptions, LoaderEnv, ScriptElementLike } from "./loader.js";
+export { HsrcpayError, isHsrcpayError } from "./errors.js";
 export type {
+  Appearance,
   AppearanceTheme,
   AppearanceVariables,
   CardBrand,
@@ -11,6 +12,7 @@ export type {
   CardElementEvents,
   CardElementHandler,
   CardElementOptions,
+  CardElementStyle,
   CardInput,
   ConfirmPaymentParams,
   ConfirmPaymentResult,
@@ -25,4 +27,4 @@ export type {
   HsrcpayOptions,
   PublicPayment,
   RetrievePaymentResult,
-} from "./types";
+} from "./types.js";

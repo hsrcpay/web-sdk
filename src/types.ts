@@ -32,7 +32,7 @@ export type HsrcpayErrorData = {
    * `element_not_mounted`, `element_destroyed`, `three_ds_canceled`, `unsupported_next_action`, `script_failed`.
    */
   code: string;
-  /** English text for logs; show your own copy to the customer. */
+  /** Text for logs; show your own copy to the customer. Card field errors come in the element's locale. */
   message: string;
   /** HTTP status when the error came from the API. */
   status?: number;
@@ -47,28 +47,50 @@ export type HsrcpayOptions = {
    * `retrievePayment`, `handleNextAction`); the Elements iframe always uses its own built-in API origin.
    */
   apiBase?: string;
-  /** BCP 47 locale for Elements copy; default the browser language. */
+  /** BCP 47 locale for Elements copy (Turkish for `tr*`, else English); default the browser language. */
   locale?: string;
+  /** Look of Elements and the 3D Secure frame, over the account's branding. */
+  appearance?: Appearance;
 };
 
 export type AppearanceTheme = "light" | "dark" | "auto";
 
-/** Style keys Elements accepts; other keys are ignored. */
-export type AppearanceVariables = Partial<
+/** Style keys of the card element; other keys are ignored. */
+export type CardElementStyle = Partial<
   Record<
-    "colorText" | "colorDanger" | "colorBackground" | "colorPlaceholder" | "fontFamily" | "fontSize" | "borderRadius",
+    | "colorPrimary"
+    | "colorText"
+    | "colorDanger"
+    | "colorBackground"
+    | "colorPlaceholder"
+    | "fontFamily"
+    | "fontSize"
+    | "borderRadius",
     string
   >
 >;
 
+/** Card element style keys plus `spacingUnit` (`"4px"`) of the 3D Secure frame, which takes `#rrggbb` colors only. */
+export type AppearanceVariables = CardElementStyle & { spacingUnit?: string };
+
+/** Layers, a later one wins key by key: account branding, `loadHsrcpay` option, `elements()` option. */
+export type Appearance = {
+  theme?: AppearanceTheme;
+  variables?: AppearanceVariables;
+  /** https logo shown in the 3D Secure frame. */
+  logoUrl?: string;
+  /** Merchant name shown in the 3D Secure frame. */
+  displayName?: string;
+};
+
 export type ElementsOptions = {
-  appearance?: { theme?: AppearanceTheme; variables?: AppearanceVariables };
+  appearance?: Appearance;
   locale?: string;
 };
 
 export type CardElementOptions = {
-  /** Same keys as `appearance.variables`, for this element only. */
-  style?: AppearanceVariables;
+  /** Overrides `appearance.variables` for this element only. */
+  style?: CardElementStyle;
   disabled?: boolean;
 };
 
@@ -78,6 +100,7 @@ export type CardElementChangeEvent = {
   complete: boolean;
   /** Detected network, or null while unknown. Never any card digits. */
   brand: CardBrand | null;
+  /** First field error; the message is in the element's locale and also shown under the fields. */
   error: { code: string; message: string } | null;
 };
 

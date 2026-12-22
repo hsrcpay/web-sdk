@@ -44,8 +44,20 @@ payButton.onclick = async () => {
 
 Card element events: `ready`, `focus`, `blur`, `change` (`empty`, `complete`, `brand`, `error`; never card digits),
 `loaderror`. Methods: `mount`, `unmount`, `destroy`, `update`, `focus`, `blur`, `clear`, `on`, `off`.
-Appearance and `style` keys: `colorText`, `colorDanger`, `colorBackground`, `colorPlaceholder`, `fontFamily`,
-`fontSize`, `borderRadius`; theme `light`, `dark` or `auto`.
+Field errors show under the inputs, in Turkish for a `tr` locale and in English otherwise. A `confirmPayment()` with an
+incomplete card marks the missing fields and focuses the first one.
+
+### Appearance
+
+Pass `appearance` to `loadHsrcpay()` or `elements()`. Layers, a later one wins key by key: the account's branding,
+`loadHsrcpay()`, `elements()`, the card element's `style`.
+
+- `theme`: `light`, `dark` or `auto` (the visitor's system setting; set `light` when your page has no dark mode).
+- `variables`: `colorPrimary` (focus), `colorText`, `colorDanger`, `colorBackground`, `colorPlaceholder`, `fontFamily`,
+  `fontSize`, `borderRadius`, `spacingUnit` (3D Secure frame only). Use `#rrggbb` colors: the 3D Secure frame takes no
+  other form.
+- `logoUrl` (https), `displayName`: shown in the 3D Secure frame.
+- Card element `style`: the same variables without `spacingUnit`.
 
 ## Merchant form (your own inputs)
 
@@ -77,7 +89,7 @@ types: `card_error`, `validation_error`, `api_error`, `authentication_error`, `o
 ## Loader
 
 ```ts
-loadHsrcpay(publishableKey, { apiBase?, locale?, scriptUrl?, timeoutMs? }): Promise<Hsrcpay | null>
+loadHsrcpay(publishableKey, { appearance?, locale?, apiBase?, scriptUrl?, timeoutMs? }): Promise<Hsrcpay | null>
 ```
 
 - Resolves `null` on the server (no `window`); importing the package touches no browser global, so it is safe in
@@ -115,11 +127,12 @@ bun run typecheck
 bun run build
 ```
 
+Releases: `docs/releasing.md`.
+
 ## Not built
 
-- Not published to npm yet.
-- `https://js.hsrcpay.com/v1/hsrcpay.js` (the runtime this package types) is built in the hsrcpay monorepo
-  (`apps/elements`) and not deployed yet.
+- ES module only, no CommonJS build.
+- Enter in a card field does not submit your form.
 - Elements mode does not run popup drivers (Razorpay and alike) in v1; such routes need merchant form mode.
 - Next actions `redirect`, `qr` and `push_transfer` resolve with `next_action_error` / `unsupported_next_action`.
 - Card only: no element for wallets or other payment methods, no postal code field.

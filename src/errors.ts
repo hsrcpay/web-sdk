@@ -1,4 +1,4 @@
-import type { HsrcpayErrorData, HsrcpayErrorType } from "./types";
+import type { HsrcpayErrorData, HsrcpayErrorType } from "./types.js";
 
 /** Thrown by the loader; the runtime resolves with `{ error }` data instead of throwing. */
 export class HsrcpayError extends Error implements HsrcpayErrorData {

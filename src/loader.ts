@@ -1,5 +1,5 @@
-import { HsrcpayError } from "./errors";
-import type { Hsrcpay, HsrcpayFactory, HsrcpayOptions } from "./types";
+import { HsrcpayError } from "./errors.js";
+import type { Hsrcpay, HsrcpayFactory, HsrcpayOptions } from "./types.js";
 
 /** The only place the browser runtime is served from. */
 export const HSRCPAY_JS_URL = "https://js.hsrcpay.com/v1/hsrcpay.js";
@@ -24,6 +24,7 @@ export type ScriptElementLike = {
   async: boolean;
   addEventListener(type: "load" | "error", listener: () => void): void;
   removeEventListener(type: "load" | "error", listener: () => void): void;
+  remove(): void;
 };
 
 /** The browser globals the loader touches, injected so tests can fix them. */
@@ -108,21 +109,26 @@ function waitForFactory(env: LoaderEnv, src: string, timeoutMs: number): Promise
     }
     const target = script;
 
-    const done = (outcome: () => void) => {
+    const settle = () => {
       env.clearTimeout(timer);
       target.removeEventListener("load", onLoad);
       target.removeEventListener("error", onError);
-      outcome();
     };
-    const onLoad = () =>
-      done(() => {
-        const factory = env.window.Hsrcpay;
-        if (factory) resolve(factory);
-        else reject(loadError("script_invalid", "hsrcpay.js loaded but did not define window.Hsrcpay."));
-      });
-    const onError = () => done(() => reject(loadError("script_failed", `Could not load ${src}.`)));
+    const fail = (error: HsrcpayError) => {
+      settle();
+      // A finished <script> never fires again: without this the next call would wait on a dead tag.
+      target.remove();
+      reject(error);
+    };
+    const onLoad = () => {
+      const factory = env.window.Hsrcpay;
+      if (!factory) return fail(loadError("script_invalid", "hsrcpay.js loaded but did not define window.Hsrcpay."));
+      settle();
+      resolve(factory);
+    };
+    const onError = () => fail(loadError("script_failed", `Could not load ${src}.`));
     const timer = env.setTimeout(
-      () => done(() => reject(loadError("script_timeout", `${src} did not load within ${timeoutMs} ms.`))),
+      () => fail(loadError("script_timeout", `${src} did not load within ${timeoutMs} ms.`)),
       timeoutMs,
     );
 
@@ -156,6 +162,7 @@ export function createLoader(getEnv: () => LoaderEnv | null): LoadHsrcpay {
     const runtimeOptions: HsrcpayOptions = {};
     if (options.apiBase !== undefined) runtimeOptions.apiBase = options.apiBase;
     if (options.locale !== undefined) runtimeOptions.locale = options.locale;
+    if (options.appearance !== undefined) runtimeOptions.appearance = options.appearance;
     return factory(publishableKey, runtimeOptions);
   };
 }

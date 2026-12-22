@@ -5,7 +5,7 @@
     "": {
       "name": "@hsrcpay/web",
       "dependencies": {
-        "@hsrcpay/sdk": "^2.0.0",
+        "@hsrcpay/sdk": "^2.2.0",
       },
       "devDependencies": {
         "@types/bun": "^1.3.0",
@@ -14,7 +14,7 @@
     },
   },
   "packages": {
-    "@hsrcpay/sdk": ["@hsrcpay/sdk@2.0.0", "", { "dependencies": { "zod": "^4.6.7" } }, "sha512-twSm+jy2UOCzeunS0oElBo3AluX+K4IxOIs+k81378YNz7Z85+WfsVrGbZrYLRuloz0Vd52af0r7zcfAQs103g=="],
+    "@hsrcpay/sdk": ["@hsrcpay/sdk@2.2.0", "", { "dependencies": { "zod": "^4.6.7" } }, "sha512-DlF5zKsND+TSf3yDpUndmOfRRl0QoP9ZJ8inormxr842o4Vh7Lr2FU/gHdsiCwY5XDXPqjbB4qEXkul1doz5sw=="],
 
     "@types/bun": ["@types/bun@1.5.0", "", { "dependencies": { "bun-types": "1.5.0" } }, "sha512-0M9ZFP/obsQnRCvch2JAtu4i4NOCs3Joij6C/vIeAnAql2Af90NZbgrFIOY/5KCZPQ0ModYyEfF6iCD95zsawQ=="],
 
