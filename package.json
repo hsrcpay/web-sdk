@@ -1,6 +1,6 @@
 {
   "name": "@hsrcpay/web",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "HSRCPay for the browser: loads hsrcpay.js from js.hsrcpay.com and types Elements, the merchant card form and confirmPayment()",
   "keywords": [
     "hsrcpay",
